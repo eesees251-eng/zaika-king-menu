@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zaika King - Digital Menu</title>
+  <style>
+    :root {
+      --bg: #141414;
+      --surface: #1f1f1f;
+      --card: #242424;
+      --border: #333;
+      --text: #fff;
+      --muted: #b8b8b8;
+      --wa: #16a34a;
+      --wa-hover: #15803d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding-bottom: 110px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      padding: 14px 16px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 4px 0 0; font-size: 0.82rem; color: var(--muted); }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .menu-page {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      background: var(--card);
+      cursor: zoom-in;
+      border: 1px solid var(--border);
+    }
+
+    .whatsapp-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 72px; /* Netlify badge se upar */
+      z-index: 9999;
+      background: var(--wa);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .whatsapp-btn:hover { background: var(--wa-hover); }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10000;
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-img {
+      max-width: 100%;
+      max-height: 88vh;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      object-fit: contain;
+      transition: transform 0.2s ease;
+      cursor: zoom-in;
+    }
+
+    .modal-img.zoomed {
+      transform: scale(1.75);
+      cursor: zoom-out;
+    }
+
+    .modal-close {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      background: rgba(30, 30, 30, 0.9);
+      color: #fff;
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-hint {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.72);
+      color: #eee;
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="shopTitle">Zaika King - Menu</h1>
+    <p>Tap any page to zoom in</p>
+  </header>
+
+  <main class="wrap" id="menuPages">
+    <img class="menu-page" src="page-1.png" alt="Menu page 1" />
+    <img class="menu-page" src="page-2.png" alt="Menu page 2" />
+    <img class="menu-page" src="page-3.png" alt="Menu page 3" />
+  </main>
+
+  <a class="whatsapp-btn" id="waBtn" href="#" target="_blank" rel="noopener">
+    Order on WhatsApp
+  </a>
+
+  <div class="modal" id="zoomModal" aria-hidden="true">
+    <button class="modal-close" id="closeModal" type="button" aria-label="Close zoom">&times;</button>
+    <img class="modal-img" id="modalImg" src="" alt="Zoomed menu page" />
+    <div class="modal-hint" id="modalHint">Tap image for extra zoom • Tap outside to close</div>
+  </div>
+
+  <script>
+    const SHOP_NAME = "Zaika King";
+    const WHATSAPP_NUMBER = "923000000000"; // apna number yahan dalein
+    const WA_MESSAGE = `Assalam-o-Alaikum, I want to place an order from ${SHOP_NAME}.`;
+
+    document.getElementById("shopTitle").textContent = `${SHOP_NAME} - Menu`;
+    document.title = `${SHOP_NAME} - Digital Menu`;
+    document.getElementById("waBtn").href =
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WA_MESSAGE)}`;
+
+    const modal = document.getElementById("zoomModal");
+    const modalImg = document.getElementById("modalImg");
+    const closeBtn = document.getElementById("closeModal");
+    const hint = document.getElementById("modalHint");
+
+    document.querySelectorAll(".menu-page").forEach((img) => {
+      img.addEventListener("click", () => {
+        modalImg.src = img.currentSrc || img.src;
+        modalImg.classList.remove("zoomed");
+        hint.textContent = "Tap image for extra zoom • Tap outside to close";
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+      });
+    });
+
+    modalImg.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isZoomed = modalImg.classList.toggle("zoomed");
+      hint.textContent = isZoomed
+        ? "Tap image to reset zoom"
+        : "Tap image for extra zoom • Tap outside to close";
+    });
+
+    function closeModal() {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      modalImg.classList.remove("zoomed");
+      modalImg.src = "";
+    }
+
+    closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", closeModal);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+</html>
